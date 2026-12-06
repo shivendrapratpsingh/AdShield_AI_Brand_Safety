@@ -1,8 +1,17 @@
 # AdShield – AI Brand Safety
 
-Upload an advertisement poster; AdShield reads its text with OCR, scores it for
-harmful or biased language with an AI model, compares it against the Jigsaw
-toxicity dataset, and suggests a brand-safe rewrite when the ad is unsafe.
+Give AdShield an advertisement poster (or its text). It reads the text with OCR
+and checks it four ways:
+
+- **Harmful language and bias** - an AI model (`unitary/unbiased-toxic-roberta`)
+- **Misleading claims** - 14 rules based on the ASCI advertising code
+  (cure claims, weight-loss promises, guaranteed results or returns, fairness
+  framing, gender stereotypes, unproven "No. 1" claims, and more)
+- **Brand fit** - banned words, shouting, required disclaimers (brand persona file)
+- **Dataset evidence** - similarity to the Jigsaw toxicity dataset
+
+The verdict is **Safe**, **Needs Review** or **Unsafe**. When an ad isn't Safe,
+AdShield suggests a rewrite and re-checks it against the ASCI rules.
 
 See `docs/AdShield_Project_Explained.pdf` for a full explanation.
 
@@ -26,9 +35,23 @@ See `docs/AdShield_Project_Explained.pdf` for a full explanation.
    pip install -r requirements.txt
    ```
 
-## Run
+## Run in the terminal
 
 From the project folder:
+
+```bash
+python cli.py poster.jpg                          # one ad image
+python cli.py ads/*.png                           # many images
+python cli.py --text "Lose 10 kg in 7 days!"      # ad text
+python cli.py poster.jpg --json                   # JSON output
+python cli.py --text "..." --rules-only           # ASCI rules only, no AI model (instant)
+python cli.py poster.jpg --persona my_brand.json  # use your own brand persona
+```
+
+Exit code: `0` all Safe, `1` something Needs Review, `2` something Unsafe,
+`3` an input could not be read - handy for scripts and CI.
+
+## Run the web app
 
 ```bash
 streamlit run app/app.py
@@ -38,14 +61,41 @@ The browser opens at http://localhost:8501. The first start downloads the
 `unitary/unbiased-toxic-roberta` model (about 500 MB), so it needs internet and
 takes a minute; later starts use the local cache.
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests cover the ASCI rules (including ordinary ads that must *not* be
+flagged), text cleaning, rewrites and brand-fit checks. They don't need the AI
+model and finish in under a second.
+
+## Customising
+
+- **ASCI rules:** `compliance_engine/asci_rules.json` - each rule has regex
+  `patterns`, a `severity` (high = Unsafe, medium = Needs Review, low = note),
+  the ASCI reference, a suggested fix and optional automatic `rewrites`.
+- **Brand persona:** copy `brand_persona/sample_persona.json`, edit the banned
+  words, limits and disclaimers, and pass it with `--persona`.
+
+AdShield is an automated screen to help reviewers, not legal advice.
+
 ## Project layout
 
 | Path | Role |
 |------|------|
+| `cli.py` | Terminal tool |
+| `pipeline.py` | Runs every check and combines the verdict (used by CLI and app) |
 | `app/app.py` | Streamlit web app |
 | `preprocessing/ocr_extractor.py` | Image clean-up + Tesseract OCR |
+| `preprocessing/text_cleaning.py` | Fixes OCR artefacts (broken lines, "1OO%") |
+| `compliance_engine/asci_rules.json`, `checker.py` | ASCI claim rules and checker |
+| `ethics_engine/bias_classifier.py` | Reports which identity groups an ad attacks |
+| `brand_persona/sample_persona.json`, `persona_check.py` | Brand-fit rules |
 | `ethics_engine/inference.py` | Toxicity verdict (RoBERTa) |
 | `ethics_engine/dataset_reference.py` | TF-IDF similarity to the Jigsaw sample |
-| `rewrite_engine/rewrite_logic.py` | Rule-based brand-safe rewrite |
+| `rewrite_engine/rewrite_logic.py` | Brand-safe rewrite (rule fixes, removes abusive sentences, adds disclaimers) |
 | `data/samples/jigsaw_sample.csv` | Jigsaw sample used at runtime |
 | `data/create_jigsaw_sample.py`, `data/build_ads16_csv.py` | Dataset preparation scripts |

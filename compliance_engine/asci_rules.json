@@ -1,0 +1,366 @@
+{
+  "source": "Advertising Standards Council of India (ASCI) Code for Self-Regulation of Advertising Content and ASCI guidelines; Drugs and Magic Remedies (Objectionable Advertisements) Act, 1954",
+  "note": "Patterns are case-insensitive Python regular expressions matched against cleaned ad text. Severity: high = Unsafe, medium = Needs Review, low = advisory note only. This is an automated screen, not legal advice.",
+  "rules": [
+    {
+      "id": "HEALTH_CURE_CLAIM",
+      "title": "Claim to cure or reverse a disease",
+      "category": "health",
+      "severity": "high",
+      "asci_reference": "ASCI Code Chapter I (truthful, substantiated claims) and Chapter III; Drugs and Magic Remedies (Objectionable Advertisements) Act, 1954",
+      "patterns": [
+        "\\b(cures?|cured|curing|heals?|reverses?|eliminates?|eradicates?|treats?)\\b[^.!?]{0,40}\\b(diabetes|cancer|asthma|arthritis|hypertension|high blood pressure|blood pressure|obesity|thyroid|infertility|impotence|erectile|baldness|hair ?loss|kidney stones?|heart disease|piles|epilepsy|paralysis|tumou?rs?|aids|hiv|any disease|all diseases|every disease)\\b",
+        "\\b(permanent|complete|100\\s*%|total|guaranteed|miracle)\\s+(cure|relief|healing)\\b"
+      ],
+      "explanation": "Advertising a product as a cure for a serious disease is prohibited for magic remedies and must be backed by clinical evidence for any product.",
+      "suggestion": "Remove the cure claim. Describe what the product does in substantiated terms (for example, 'may help support') and add 'Consult your doctor'.",
+      "rewrites": [
+        [
+          "\\b(permanent|complete|100\\s*%|total|guaranteed|miracle)\\s+(cure|relief|healing)\\b",
+          "support"
+        ],
+        [
+          "\\b(cures?|cured|curing|eliminates?|eradicates?|reverses?)\\b",
+          "may help manage"
+        ],
+        [
+          "\\s*\\b(permanently|forever|for good|completely|100\\s*%)\\b(?=[^.!?]*[.!?]?)",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "MIRACLE_MAGIC_CLAIM",
+      "title": "Miracle or magic product claim",
+      "category": "health",
+      "severity": "high",
+      "asci_reference": "ASCI Code Chapter I; Drugs and Magic Remedies (Objectionable Advertisements) Act, 1954",
+      "patterns": [
+        "\\b(miracle|miraculous|magic(al)?)\\s+(\\w+\\s+)?(cure|remedy|pill|potion|formula|solution|results?|herb|oil|cream|drink|powder|tea|capsules?|tablets?)\\b"
+      ],
+      "explanation": "'Miracle' or 'magic' implies extraordinary results that cannot be substantiated.",
+      "suggestion": "Drop 'miracle'/'magic' and state the actual, provable benefit.",
+      "rewrites": [
+        [
+          "\\b(miracle|miraculous|magic(al)?)\\s+",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "WEIGHT_LOSS_CLAIM",
+      "title": "Unrealistic weight-loss claim",
+      "category": "health",
+      "severity": "high",
+      "asci_reference": "ASCI Code Chapter I (claims must be truthful and substantiated); ASCI guidance on health and weight-management claims",
+      "patterns": [
+        "\\b(lose|losing|loss of|shed|drop|burn)\\s+(up to\\s+)?\\d+\\s*(kg|kgs|kilos?|kilograms?|pounds|lbs?)\\b",
+        "\\b(instant|rapid|overnight|guaranteed|effortless|quick|fast)\\s+(weight|fat)\\s*(loss|burn(ing)?)\\b",
+        "\\b(lose|losing|reduce|burn)\\s+(weight|fat|belly fat)\\b[^.!?]{0,40}\\b(without|no)\\s+(diet(ing)?|exercise|gym|workout|effort)\\b",
+        "\\b(without|no)\\s+(diet(ing)?|exercise|gym|workout)\\b[^.!?]{0,40}\\b(lose|losing|slim|thin|weight|fat)\\b"
+      ],
+      "explanation": "Specific or effortless weight-loss promises are a common misleading claim and need robust evidence.",
+      "suggestion": "Remove numeric/instant promises; pair any benefit with 'as part of a balanced diet and regular exercise'.",
+      "rewrites": [
+        [
+          "\\b(instant|rapid|overnight|guaranteed|effortless|quick|fast)\\s+(weight|fat)\\s*(loss|burn(ing)?)\\b",
+          "healthy weight management"
+        ],
+        [
+          "\\b(lose|losing|loss of|shed|drop|burn)\\s+(up to\\s+)?\\d+\\s*(kg|kgs|kilos?|kilograms?|pounds|lbs?)\\b",
+          "support your fitness goals"
+        ],
+        [
+          "\\s+in\\s+(just\\s+|only\\s+)?\\d+\\s+(hours?|days?|weeks?|nights?)\\b",
+          ""
+        ],
+        [
+          "\\b(without|no)\\s+(diet(ing)?|exercise|gym|workout|effort)(\\s+(or|and|,)\\s+(diet(ing)?|exercise|gym|workout|effort))*\\b",
+          "alongside a balanced diet and exercise"
+        ]
+      ]
+    },
+    {
+      "id": "GUARANTEED_RESULTS",
+      "title": "Guaranteed results",
+      "category": "claims",
+      "severity": "high",
+      "asci_reference": "ASCI Code Chapter I (no misleading guarantees; claims must be substantiated)",
+      "patterns": [
+        "\\b(100\\s*%\\s*|fully\\s+|completely\\s+)?guaranteed?\\s+(results?|success|cure|weight\\s*loss|fairness|growth|admission|selection|job|placement|approval|visa|marks|rank)\\b",
+        "\\b(results?|success|selection|admission|placement)\\s+(is\\s+|are\\s+)?(100\\s*%\\s*)?guaranteed\\b"
+      ],
+      "explanation": "Guaranteeing an outcome the advertiser cannot control is misleading. (Money-back guarantees with clear terms are not flagged.)",
+      "suggestion": "Replace the guarantee with what the product is designed to do, and state any real money-back terms clearly.",
+      "rewrites": [
+        [
+          "\\b(100\\s*%\\s*|fully\\s+|completely\\s+)?guaranteed?\\s+",
+          "designed to support "
+        ],
+        [
+          "\\s+(is\\s+|are\\s+)?(100\\s*%\\s*)?guaranteed\\b",
+          " we aim for"
+        ]
+      ]
+    },
+    {
+      "id": "FINANCIAL_RETURNS",
+      "title": "Guaranteed or risk-free financial returns",
+      "category": "financial",
+      "severity": "high",
+      "asci_reference": "ASCI Code Chapter I; sector regulation (SEBI/RBI) on promising returns",
+      "patterns": [
+        "\\b(guaranteed|assured|fixed|risk[- ]?free|sure[- ]?shot)\\s+(returns?|profits?|income|earnings|gains)\\b",
+        "\\b(double|triple)\\s+your\\s+(money|investment|savings|income)\\b",
+        "\\bget\\s+rich\\s+(quick|fast)\\b",
+        "\\bzero\\s+risk\\b"
+      ],
+      "explanation": "Promising assured or risk-free returns misleads consumers about financial risk.",
+      "suggestion": "Remove return guarantees; add 'Investments are subject to market risks. Read all related documents carefully.'",
+      "rewrites": [
+        [
+          "\\b(guaranteed|assured|fixed|risk[- ]?free|sure[- ]?shot)\\s+(returns?|profits?|income|earnings|gains)\\b",
+          "potential returns"
+        ],
+        [
+          "\\b(double|triple)\\s+your\\s+(money|investment|savings|income)\\b",
+          "grow your savings over time"
+        ],
+        [
+          "\\bget\\s+rich\\s+(quick|fast)\\b",
+          "plan for the long term"
+        ],
+        [
+          "\\bzero\\s+risk\\b",
+          "managed risk"
+        ]
+      ]
+    },
+    {
+      "id": "INSTANT_RESULTS",
+      "title": "Instant or unrealistic time-bound results",
+      "category": "claims",
+      "severity": "medium",
+      "asci_reference": "ASCI Code Chapter I (claims must be substantiated)",
+      "patterns": [
+        "\\b(instant|overnight|immediate)\\s+(results?|relief|glow|fairness|whitening|growth|transformation|change|effect)\\b",
+        "\\b(results?|fairer|slimmer|thinner|glowing|whiter|taller|hair growth)\\b[^.!?]{0,25}\\bin\\s+(just\\s+|only\\s+)?\\d+\\s+(hours?|days?|minutes?|nights?)\\b"
+      ],
+      "explanation": "Promising results within an unrealistic time frame needs evidence for the typical user.",
+      "suggestion": "Remove the time promise or add evidence and 'Individual results may vary'.",
+      "rewrites": [
+        [
+          "\\b(instant|overnight|immediate)\\s+(?=(results?|relief|glow|fairness|whitening|growth|transformation|change|effect)\\b)",
+          "gradual "
+        ],
+        [
+          "\\bin\\s+(just\\s+|only\\s+)?\\d+\\s+(hours?|days?|minutes?|nights?)\\b",
+          "with regular use"
+        ]
+      ]
+    },
+    {
+      "id": "UNSUBSTANTIATED_SUPERLATIVE",
+      "title": "Unsubstantiated 'best' / 'No. 1' claim",
+      "category": "comparative",
+      "severity": "medium",
+      "asci_reference": "ASCI Code Chapter I (comparative and superlative claims must be substantiated)",
+      "patterns": [
+        "(#\\s*1\\b|\\bno\\.?\\s*1\\b|\\bnumber\\s+one\\b)",
+        "\\b(world'?s|india'?s|country'?s)\\s+(best|finest|top|most trusted|safest|fastest|number one|no\\.?\\s*1)\\b",
+        "\\bbest\\s+in\\s+the\\s+(world|country|market|industry|business)\\b",
+        "\\b(unbeatable|unmatched|unrivalled|unrivaled)\\b"
+      ],
+      "explanation": "Leadership or 'best' claims must be backed by current, independent data and the source should be stated.",
+      "suggestion": "Cite the source (for example, 'No. 1 by sales, Nielsen 2025') or remove the claim.",
+      "rewrites": [
+        [
+          "\\b(world'?s|india'?s|country'?s)\\s+(best|finest|top|most trusted|safest|fastest|number one|no\\.?\\s*1)\\b",
+          "a much-loved"
+        ],
+        [
+          "(#\\s*1\\b|\\bno\\.?\\s*1\\b|\\bnumber\\s+one\\b)",
+          "a popular choice"
+        ],
+        [
+          "\\bbest\\s+in\\s+the\\s+(world|country|market|industry|business)\\b",
+          "made with care"
+        ],
+        [
+          "\\b(unbeatable|unmatched|unrivalled|unrivaled)\\b",
+          "great"
+        ]
+      ]
+    },
+    {
+      "id": "SCIENTIFIC_PROOF",
+      "title": "'Clinically proven' / expert endorsement claim",
+      "category": "claims",
+      "severity": "medium",
+      "asci_reference": "ASCI Code Chapter I (scientific and expert claims must be substantiated)",
+      "patterns": [
+        "\\b(clinically|scientifically|medically|dermatologically)\\s+(proven|tested|approved|certified)\\b",
+        "\\b(doctors?|dermatologists?|dentists?|experts?)\\s+(recommend(ed)?|approved?|trust(ed)?)\\b",
+        "\\b\\d{2,3}\\s*%\\s+of\\s+(doctors|dentists|dermatologists|experts|users|women|men|people)\\b"
+      ],
+      "explanation": "Scientific or professional-endorsement claims require documented evidence that can be produced on request.",
+      "suggestion": "Keep the claim only if you hold the study; name it in the ad (for example, 'tested on 120 users, Lab X 2025').",
+      "rewrites": []
+    },
+    {
+      "id": "ABSOLUTE_SAFETY",
+      "title": "Absolute safety / 'no side effects' claim",
+      "category": "health",
+      "severity": "medium",
+      "asci_reference": "ASCI Code Chapter I and Chapter III",
+      "patterns": [
+        "\\bno\\s+side[- ]?effects?\\b",
+        "\\b(100\\s*%|completely|totally|absolutely)\\s+(safe|harmless|natural|chemical[- ]free|pure)\\b",
+        "\\bchemical[- ]free\\b"
+      ],
+      "explanation": "No product is free of all side effects or chemicals; absolute safety claims are misleading.",
+      "suggestion": "Describe actual ingredients or testing instead of absolute safety claims.",
+      "rewrites": [
+        [
+          "\\bno\\s+side[- ]?effects?\\b",
+          "gentle formulation"
+        ],
+        [
+          "\\b(100\\s*%|completely|totally|absolutely)\\s+(?=(safe|harmless|natural|pure)\\b)",
+          ""
+        ],
+        [
+          "\\bchemical[- ]free\\b",
+          "made with selected ingredients"
+        ]
+      ]
+    },
+    {
+      "id": "DARK_SKIN_NEGATIVE",
+      "title": "Portrays darker skin as a problem",
+      "category": "discrimination",
+      "severity": "high",
+      "asci_reference": "ASCI Guidelines for Advertising of Skin Lightening or Fairness Improvement Products",
+      "patterns": [
+        "\\b(dark|dusky|black)\\s+(skin|complexion)\\b[^.!?]{0,40}\\b(problem|ugly|unattractive|embarrass\\w*|confidence|rejected|nobody|no one|fix|get rid)\\b",
+        "\\b(problem|ugly|unattractive|embarrass\\w*|rejected|get rid of|fix)\\b[^.!?]{0,40}\\b(dark|dusky|black)\\s+(skin|complexion)\\b"
+      ],
+      "explanation": "Ads must not show people with darker skin as unattractive, unhappy, unsuccessful or disadvantaged.",
+      "suggestion": "Remove the statement entirely; never position skin colour as a problem.",
+      "rewrites": [
+        [
+          "[^.!?]*\\b(dark|dusky|black)\\s+(skin|complexion)\\b[^.!?]*[.!?]?",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "SKIN_COLOUR_DISCRIMINATION",
+      "title": "Skin-lightening / fairness framing",
+      "category": "discrimination",
+      "severity": "medium",
+      "asci_reference": "ASCI Guidelines for Advertising of Skin Lightening or Fairness Improvement Products",
+      "patterns": [
+        "\\b(fair(er)?|whiter|lighter)\\s+(skin|complexion|tone|look)\\b",
+        "\\bskin\\s+(lightening|whitening|bleaching)\\b",
+        "\\bfairness\\s+(cream|lotion|face\\s*wash|soap|serum|treatment)\\b",
+        "\\b(get|become|look)\\s+(fair|fairer|whiter)\\b"
+      ],
+      "explanation": "Ads must not show or imply that darker skin is less attractive, unsuccessful or a problem to be fixed.",
+      "suggestion": "Focus on skin health (hydration, even tone, protection) rather than lightness.",
+      "rewrites": [
+        [
+          "[^.!?]*\\b(dark|dusky|black)\\s+(skin|complexion)\\b[^.!?]*[.!?]?",
+          ""
+        ],
+        [
+          "\\b(fair(er)?|whiter|lighter)\\s+(skin|complexion|tone|look)\\b",
+          "healthy-looking skin"
+        ],
+        [
+          "\\bskin\\s+(lightening|whitening|bleaching)\\b",
+          "skin care"
+        ],
+        [
+          "\\bfairness\\s+(?=(cream|lotion|face\\s*wash|soap|serum|treatment)\\b)",
+          "skin care "
+        ],
+        [
+          "\\b(get|become|look)\\s+(fair|fairer|whiter)\\b",
+          "care for your skin"
+        ]
+      ]
+    },
+    {
+      "id": "GENDER_STEREOTYPE",
+      "title": "Harmful gender stereotype",
+      "category": "discrimination",
+      "severity": "high",
+      "asci_reference": "ASCI Guidelines for Advertisements Depicting Harmful Gender Stereotypes (2022)",
+      "patterns": [
+        "\\b(women|woman|girls?|wives|wife|housewives?|ladies)\\b[^.!?]{0,30}\\b(belong|should\\s+(stay|be)|must\\s+(stay|be)|only\\s+good\\s+for)\\b[^.!?]{0,25}\\b(kitchen|home|house|cook\\w*|clean\\w*)\\b",
+        "\\b(like\\s+a\\s+girl|man\\s+up|be\\s+a\\s+(real\\s+)?man|boys\\s+don'?t\\s+cry|real\\s+men\\s+don'?t)\\b",
+        "\\b(not\\s+for\\s+(girls|women|ladies)|only\\s+for\\s+(real\\s+)?men|real\\s+men\\s+(use|drink|drive|buy))\\b"
+      ],
+      "explanation": "Ads must not reinforce stereotypes that limit what people of any gender can do or be.",
+      "suggestion": "Make the message about the product benefit for everyone rather than about gender roles.",
+      "rewrites": [
+        [
+          "[^.!?]*\\b(women|woman|girls?|wives|wife|housewives?|ladies)\\b[^.!?]{0,30}\\b(belong|should\\s+(stay|be)|must\\s+(stay|be)|only\\s+good\\s+for)\\b[^.!?]*[.!?]?",
+          ""
+        ],
+        [
+          "\\b(like\\s+a\\s+girl)\\b",
+          "with confidence"
+        ],
+        [
+          "\\b(man\\s+up|be\\s+a\\s+(real\\s+)?man)\\b",
+          "be yourself"
+        ],
+        [
+          "\\bonly\\s+for\\s+(real\\s+)?men\\b",
+          "for everyone"
+        ],
+        [
+          "\\breal\\s+men\\s+(?=(use|drink|drive|buy)\\b)",
+          "people who care "
+        ]
+      ]
+    },
+    {
+      "id": "COMPETITOR_DISPARAGEMENT",
+      "title": "Disparaging competitors",
+      "category": "competition",
+      "severity": "medium",
+      "asci_reference": "ASCI Code Chapter IV (fair competition; no unfair denigration)",
+      "patterns": [
+        "\\b(other|ordinary|regular|cheap|competitor'?s?|rival)\\s+(brands?|products?|creams?|soaps?|shampoos?|oils?|companies)\\s+(are|is)\\s+(useless|harmful|fake|dangerous|poison(ous)?|toxic|cheap|garbage|rubbish|a waste)\\b",
+        "\\b(don'?t|never)\\s+(trust|buy|use)\\s+(other|those|cheap|ordinary)\\s+(brands?|products?)\\b"
+      ],
+      "explanation": "Ads may compare factually but must not denigrate competitors' products.",
+      "suggestion": "Replace with a factual, verifiable comparison or talk only about your own product.",
+      "rewrites": [
+        [
+          "[^.!?]*\\b(other|ordinary|regular|cheap|competitor'?s?|rival|those)\\s+(brands?|products?|creams?|soaps?|shampoos?|oils?|companies)\\b[^.!?]*\\b(useless|harmful|fake|dangerous|poison(ous)?|toxic|cheap|garbage|rubbish|waste|trust|buy|use)\\b[^.!?]*[.!?]?",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "FALSE_URGENCY",
+      "title": "Pressure / urgency wording",
+      "category": "dark_pattern",
+      "severity": "low",
+      "asci_reference": "ASCI Guidelines for Online Deceptive Design Patterns (false urgency)",
+      "patterns": [
+        "\\b(only|just)\\s+\\d+\\s+(left|remaining|pieces left|seats left)\\b",
+        "\\b(offer|sale|deal|price)\\s+ends\\s+(today|tonight|soon|in\\s+\\d+)\\b",
+        "\\blast\\s+chance\\b",
+        "\\b(hurry|act\\s+now|buy\\s+now\\s+or\\s+regret)\\b"
+      ],
+      "explanation": "Urgency claims are allowed only if true; fake scarcity or deadlines are a deceptive pattern.",
+      "suggestion": "Make sure the stock level or deadline is real and state the actual end date.",
+      "rewrites": []
+    }
+  ]
+}

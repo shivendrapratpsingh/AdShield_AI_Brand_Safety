@@ -1,10 +1,23 @@
+"""
+Flatten the ADS-16 benchmark corpus (folders of .xlsx files) into one CSV.
+
+Usage:
+    python data/build_ads16_csv.py "path/to/ADS16_Benchmark_part1/Corpus/Corpus" [--output data/raw/ads16_ads.csv]
+"""
+import argparse
 import os
+
 import pandas as pd
 
-# CHANGE this path if needed (copy from Explorer address bar)
-ADS16_CORPUS_PATH = r"C:\Users\Sriom\Downloads\archive (2)\ADS16_Benchmark_part1\ADS16_Benchmark_part1\Corpus\Corpus"
+HERE = os.path.dirname(os.path.abspath(__file__))
 
-OUTPUT_CSV = "raw/ads16_ads.csv"
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("corpus_path", help="the ADS-16 Corpus folder (contains one folder per ad)")
+parser.add_argument("--output", default=os.path.join(HERE, "raw", "ads16_ads.csv"))
+args = parser.parse_args()
+
+ADS16_CORPUS_PATH = args.corpus_path
+OUTPUT_CSV = args.output
 
 rows = []
 
@@ -25,7 +38,7 @@ for folder in os.listdir(ADS16_CORPUS_PATH):
                     print(f"Error reading {file_path}: {e}")
 
 # Save combined CSV
-os.makedirs("raw", exist_ok=True)
+os.makedirs(os.path.dirname(OUTPUT_CSV), exist_ok=True)
 df_out = pd.DataFrame(rows, columns=["ad_id", "source_file", "ad_text"])
 df_out.to_csv(OUTPUT_CSV, index=False, encoding="utf-8")
 
