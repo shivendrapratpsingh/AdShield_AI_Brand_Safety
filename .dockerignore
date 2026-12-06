@@ -1,0 +1,13 @@
+.git
+.gitattributes
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.claude
+docs
+tests
+data/raw
+*.bat
+Dockerfile
+.dockerignore

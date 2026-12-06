@@ -78,6 +78,31 @@ The browser opens at http://localhost:8501. The first start downloads the
 `unitary/unbiased-toxic-roberta` model (about 500 MB), so it needs internet and
 takes a minute; later starts use the local cache.
 
+## Host it online
+
+**Streamlit Community Cloud (free, no server needed)**
+
+1. Sign in at https://share.streamlit.io with your GitHub account.
+2. Click **Create app** -> **Deploy a public app from GitHub**.
+3. Repository: `shivendrapratpsingh/AdShield_AI_Brand_Safety`, branch: `main`
+   (or the PR branch until it is merged), main file path: `app/app.py`.
+4. Click **Deploy**. The first build takes several minutes (PyTorch and the AI
+   model are large). You get a public `*.streamlit.app` link.
+
+It installs Tesseract from `packages.txt` and the packages from
+`app/requirements.txt` (CPU-only PyTorch, to fit the free limits).
+
+**Anywhere that runs Docker** (Hugging Face Spaces with the Docker SDK, Render,
+Railway, Google Cloud Run, a VPS):
+
+```bash
+docker build -t adshield .
+docker run -p 7860:7860 adshield     # open http://localhost:7860
+```
+
+The container listens on `$PORT` (default 7860) and downloads the AI model at
+build time, so the first visitor doesn't wait.
+
 ## Tests
 
 ```bash
@@ -104,6 +129,7 @@ AdShield is an automated screen to help reviewers, not legal advice.
 | Path | Role |
 |------|------|
 | `cli.py` | Terminal tool |
+| `Dockerfile`, `packages.txt`, `app/requirements.txt` | Hosting (Docker, Streamlit Community Cloud) |
 | `pipeline.py` | Runs every check and combines the verdict (used by CLI and app) |
 | `app/app.py` | Streamlit web app |
 | `preprocessing/ocr_extractor.py` | Image clean-up + Tesseract OCR |
