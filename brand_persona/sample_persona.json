@@ -1,0 +1,12 @@
+{
+  "brand_name": "Sample Brand",
+  "tone": ["warm", "honest", "inclusive", "calm"],
+  "banned_words": ["cheap", "miracle", "magic", "shocking", "insane", "crazy", "ugly", "fat", "stupid"],
+  "max_exclamation_marks": 2,
+  "max_all_caps_ratio": 0.3,
+  "required_disclaimers": {
+    "health": "Individual results may vary. Consult your doctor before use.",
+    "financial": "Investments are subject to market risks. Read all related documents carefully.",
+    "claims": "Individual results may vary."
+  }
+}
