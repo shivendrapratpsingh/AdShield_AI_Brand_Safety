@@ -10,6 +10,7 @@ from PIL import Image
 _KNOWN_TESSERACT_PATHS = [
     r"C:\Program Files\Tesseract-OCR\tesseract.exe",
     r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+    os.path.expandvars(r"%LOCALAPPDATA%\Programs\Tesseract-OCR\tesseract.exe"),
     "/opt/homebrew/bin/tesseract",
     "/usr/local/bin/tesseract",
     "/usr/bin/tesseract",

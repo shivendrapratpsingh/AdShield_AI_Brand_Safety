@@ -15,7 +15,23 @@ AdShield suggests a rewrite and re-checks it against the ASCI rules.
 
 See `docs/AdShield_Project_Explained.pdf` for a full explanation.
 
-## Setup
+## Quick start on Windows
+
+1. Install **Python 3.10+** from https://www.python.org/downloads/ (tick
+   "Add python.exe to PATH").
+2. Double-click **`setup.bat`**. It creates a virtual environment, installs
+   the packages, offers to install Tesseract OCR with `winget`, and downloads
+   the AI model. Run it once.
+3. Then use any of these:
+
+| File | What it does |
+|------|--------------|
+| `run_app.bat` | Double-click to open the web app in your browser |
+| `check_ad.bat` | Drag ad images onto it; results stay on screen |
+| `adshield.bat` | Terminal tool: `adshield.bat poster.jpg`, `adshield.bat ads\*.png`, `adshield.bat --text "..."` |
+| `run_tests.bat` | Runs the automated tests |
+
+## Setup (any OS)
 
 1. **Python 3.10+**
 
@@ -42,6 +58,7 @@ From the project folder:
 ```bash
 python cli.py poster.jpg                          # one ad image
 python cli.py ads/*.png                           # many images
+python cli.py ads                                 # every image in a folder
 python cli.py --text "Lose 10 kg in 7 days!"      # ad text
 python cli.py poster.jpg --json                   # JSON output
 python cli.py --text "..." --rules-only           # ASCI rules only, no AI model (instant)

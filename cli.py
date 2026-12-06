@@ -5,6 +5,7 @@ AdShield from the terminal.
 Examples:
     python cli.py poster.jpg                    # analyse one ad image
     python cli.py ads/*.png                     # analyse many images
+    python cli.py ads                           # every image in a folder
     python cli.py --text "Guaranteed weight loss in 7 days!"
     python cli.py poster.jpg --json             # machine-readable output
     python cli.py --text "..." --rules-only     # skip the AI model (instant)
@@ -13,6 +14,7 @@ Exit code: 0 = all Safe, 1 = something Needs Review, 2 = something Unsafe,
 3 = an input could not be read.
 """
 import argparse
+import glob
 import json
 import os
 import sys
@@ -22,6 +24,44 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline import REVIEW, SAFE, UNSAFE, analyze_ad_text, analyze_image  # noqa: E402
 
 _COLOURS = {SAFE: "32", REVIEW: "33", UNSAFE: "31"}
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+
+
+def expand_inputs(paths):
+    """
+    Expand folders and wildcards. Windows Command Prompt passes "ads\\*.png"
+    through unexpanded, so the tool does it itself.
+    """
+    out = []
+    for path in paths:
+        if os.path.isdir(path):
+            out.extend(sorted(
+                os.path.join(path, f) for f in os.listdir(path)
+                if f.lower().endswith(IMAGE_EXTENSIONS)
+            ))
+        elif not os.path.exists(path) and any(ch in path for ch in "*?["):
+            matches = sorted(glob.glob(path))
+            out.extend(matches if matches else [path])
+        else:
+            out.append(path)
+    return out
+
+
+def _enable_windows_colour():
+    """Turn on ANSI colour codes in the classic Windows console."""
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)  # standard output
+        mode = ctypes.c_uint32()
+        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
+    except Exception:
+        return False
 
 
 def _c(text, code, enabled):
@@ -83,7 +123,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         description="AdShield: check advertisement images or text for harmful "
                     "language, bias and misleading (ASCI) claims.")
-    p.add_argument("images", nargs="*", help="ad image files (JPG/PNG)")
+    p.add_argument("images", nargs="*", help="ad image files (JPG/PNG), folders or wildcards")
     p.add_argument("--text", action="append", default=[],
                    help="analyse ad text directly (can repeat)")
     p.add_argument("--persona", help="brand persona JSON (default: brand_persona/sample_persona.json)")
@@ -97,10 +137,11 @@ def main(argv=None):
         p.error("give at least one image file or --text")
 
     use_model = not args.rules_only
-    colour = sys.stdout.isatty() and not args.no_color and not args.json
+    colour = (sys.stdout.isatty() and not args.no_color and not args.json
+              and _enable_windows_colour())
     results = []
 
-    for path in args.images:
+    for path in expand_inputs(args.images):
         try:
             r = analyze_image(path, persona_path=args.persona, use_model=use_model)
         except Exception as e:  # unreadable file, missing Tesseract, ...

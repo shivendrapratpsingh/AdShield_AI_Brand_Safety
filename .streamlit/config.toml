@@ -1,0 +1,3 @@
+[server]
+# Start straight away instead of asking for an email address on first launch
+showEmailPrompt = false
