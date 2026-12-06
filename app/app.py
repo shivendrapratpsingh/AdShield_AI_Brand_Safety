@@ -48,7 +48,7 @@ if uploaded_image:
     st.image(
         uploaded_image,
         caption="Uploaded Advertisement",
-        use_column_width=True
+        width="stretch"
     )
 
     if st.button("Analyze Advertisement"):
@@ -56,7 +56,11 @@ if uploaded_image:
         # OCR Text Extraction
         # ---------------------------------------------------
         with st.spinner("🔍 Extracting text from advertisement image..."):
-            extracted_text = extract_text_from_image(uploaded_image)
+            try:
+                extracted_text = extract_text_from_image(uploaded_image)
+            except Exception as e:
+                st.error(f"Could not read text from the image: {e}")
+                st.stop()
 
         if not extracted_text or len(extracted_text.strip()) < 5:
             st.warning("⚠️ No readable text could be extracted from the image.")
